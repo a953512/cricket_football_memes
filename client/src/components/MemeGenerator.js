@@ -31,42 +31,42 @@ function MemeGenerator({ token }) {
   };
 
   const uploadMeme = () => {
-  console.log('Upload clicked');
-  const canvas = canvasRef.current;
-  if (!canvas) {
-    alert('Generate a meme first!');
-    return;
-  }
-
-  canvas.toBlob((blob) => {
-    if (!blob) {
-      console.error('Failed to convert canvas to blob');
+    console.log('Upload clicked');
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      alert('Generate a meme first!');
       return;
     }
-    console.log('Canvas converted to blob:', blob.size, 'bytes');
-    const formData = new FormData();
-    formData.append('title', topText || 'Untitled');
-    formData.append('category', 'Generated');
-    formData.append('image', blob, 'generated-meme.png');
 
-    fetch('http://localhost:5000/api/memes', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ${token}' },
-      body: formData,
-    })
-      .then((res) => {
-        console.log('Upload response status:', res.status);
-        if (!res.ok) throw new Error('HTTP error ${res.status}');
-        return res.json();
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        console.error('Failed to convert canvas to blob');
+        return;
+      }
+      console.log('Canvas converted to blob:', blob.size, 'bytes');
+      const formData = new FormData();
+      formData.append('title', topText || 'Untitled');
+      formData.append('category', 'Generated');
+      formData.append('image', blob, 'generated-meme.png');
+
+      fetch('http://localhost:5000/api/memes', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
       })
-      .then((data) => {
-        console.log('Upload response data:', data);
-        alert(data.message || 'Meme uploaded');
-        if (onUpload) onUpload(); // Trigger refresh
-      })
-      .catch((err) => console.error('Upload error:', err.message));
-  }, 'image/png');
-};
+        .then((res) => {
+          console.log('Upload response status:', res.status);
+          if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          console.log('Upload response data:', data);
+          alert(data.message || 'Meme uploaded');
+          if (onUpload) onUpload(); // Trigger refresh
+        })
+        .catch((err) => console.error('Upload error:', err.message));
+    }, 'image/png');
+  };
 
   const saveMeme = () => {
     console.log('Save clicked');
